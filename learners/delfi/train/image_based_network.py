@@ -328,7 +328,7 @@ if os.path.isfile(config_file_name):
         # Adam Optimizer
         adam_learning_rate = json_obj.get("adam_learning_rate", adam_learning_rate)
         adam_beta_1 = json_obj.get("adam_beta_1", adam_beta_1)
-        adam_beta_2 = json_obj.get("adam_beta_2", adam_beta_1)
+        adam_beta_2 = json_obj.get("adam_beta_2", adam_beta_2)
         adam_epsilon = json_obj.get("adam_epsilon", adam_epsilon)
 
         # SGD Optimizer
@@ -347,14 +347,15 @@ if os.path.isfile(config_file_name):
         conv_filter_size1 = json_obj.get("conv_filter_size1", conv_filter_size1)
         dense_activity_regularizer = json_obj.get("dense_activity_regularizer", dense_activity_regularizer)
         dense_kernel_regularizer = json_obj.get("dense_kernel_regularizer", dense_kernel_regularizer)
-        dropout_rate = json_obj["dropout_rate"]
+        dropout_rate = json_obj.get("dropout_rate", dropout_rate)
         pool_filter_size = json_obj.get("pool_filter_size", pool_filter_size)
 
         # Training
         batch_size = json_obj.get("batch_size", batch_size)
         epochs = json_obj.get("epochs", epochs)
-        loss_function = json_obj.get("loss_function", save_best)
-        optimizer = json_obj.get("obtimizer", optimizer)
+        loss_function = json_obj.get("loss_function", loss_function)
+        # Also accept the old misspelled key "obtimizer" for existing config files.
+        optimizer = json_obj.get("optimizer", json_obj.get("obtimizer", optimizer))
         save_best = json_obj.get("best", save_best)
 
 

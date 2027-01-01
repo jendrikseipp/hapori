@@ -27,6 +27,9 @@ class HPOCallback(keras.callbacks.Callback):
         self.output_path = output_path
         self.main_model_test_data = main_model_test_data
         self.evaluate_models = [] if evaluate_models is None else evaluate_models
+        # Training loss per epoch as reported by Keras. Stored separately from
+        # performance_history (validation loss), which HPO reads.
+        self.train_history = []
 
     def eval_performance(self):
         performances = []
@@ -37,9 +40,12 @@ class HPOCallback(keras.callbacks.Callback):
 
     def on_epoch_end(self, epoch, logs={}):
         performance = self.eval_performance()
+        # NOTE: the key is called "accuracy" for compatibility with the HPO setup
+        # (adam_hpo_params.json), but the value is the loss.
         self.performance_history.append({"steps": str(epoch), "accuracy": performance})
+        self.train_history.append({"steps": str(epoch), "accuracy": (logs or {}).get("loss")})
         if self.output_path is not None:
-            dump_accuracy(self.output_path, self.performance_history, self.performance_history)
+            dump_accuracy(self.output_path, self.train_history, self.performance_history)
         print('\nTesting loss: {}\n'.format(performance))
 
 
