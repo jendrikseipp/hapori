@@ -114,6 +114,11 @@ def select_algorithm_from_model(model_name, image, planner_names):
     assert len(preds) == len(planner_names)
 
     if "discrete" in model_name:
+        # The four class outputs per planner are independent sigmoids and need
+        # not sum to 1. Normalize them per planner before computing the
+        # expected class; otherwise a planner with uniformly low outputs gets
+        # a near-zero priority and wins regardless of the input.
+        preds = preds / np.maximum(preds.sum(axis=1, keepdims=True), 1e-12)
         priorities = (preds * np.array([1,2,3,4])).sum(axis=1)
         assert len(priorities) == len(planner_names)
         best_planner_idx = np.argmin(priorities)

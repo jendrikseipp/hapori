@@ -46,6 +46,9 @@ def select_algorithm_from_model(args, model, image):
 
     # For each test data point compute predictions for each of the solvers
     preds = model.predict(data)[0]
+    # Normalize the independent sigmoid outputs per planner (see plan-ipc.py).
+    preds = preds / np.maximum(preds.sum(axis=1, keepdims=True), 1e-12)
+    # NOTE: plan-ipc.py weights the classes with [1,2,3,4]; these weights differ.
     priorities = (preds * np.array([1,100,10000,1000000])).sum(axis=1)
     return  np.argmin(priorities)
 
